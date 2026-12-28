@@ -5,7 +5,7 @@ import { C, FONT_CSS, rng, esc, f, sparkle, glowFilter, panel, svgOpen, starfiel
 
 const LOOP = 40; // seconds per sweep + refill
 const TRAVEL = 0.86; // fraction of the loop spent crossing the grid
-const PULL = 92; // gravitational reach, px
+const PULL = 82; // gravitational reach, px
 
 const pct = (t) => f(t * 100) + '%';
 
@@ -49,27 +49,28 @@ function blackHoleDefs() {
     <filter id="bhGlow" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
 }
 
-// L: { title, note, quiet, bright } in the page language.
+// L: { quiet, bright, alt } in the page language.
 export function deckSvg(days, L, lang) {
-  const W = 1200, H = 290, rand = rng(47);
-  const p = panel('d', W, H, { flip: true });
+  const W = 1200, H = 196, rand = rng(47);
+  const p = panel('d', W, H, { rx: 16, flip: true });
   const active = days.filter((d) => d.count > 0);
   const max = Math.max(1, ...days.map((d) => d.count));
 
   const weeks = Math.max(...days.map((d) => d.week)) + 1;
-  const pitch = Math.min(21, (W - 96) / weeks);
-  const x0 = (W - weeks * pitch) / 2 + pitch / 2;
-  const y0 = 98;
-  const at = (d) => [x0 + d.week * pitch, y0 + d.weekday * pitch];
+  const pitchX = Math.min(21.4, (W - 76) / weeks);
+  const pitchY = 16;
+  const x0 = (W - weeks * pitchX) / 2 + pitchX / 2;
+  const y0 = 52;
+  const at = (d) => [x0 + d.week * pitchX, y0 + d.weekday * pitchY];
   const COLORS = [C.review, C.sky, C.lilac, '#ffffff'];
-  const RADII = [2.8, 3.5, 4.2, 4.8];
+  const RADII = [2.4, 3.0, 3.7, 4.3];
 
   // The hole's path: a slow sine drift across the grid, sampled at constant horizontal speed.
-  const xL = x0 - 110, xR = x0 + (weeks - 1) * pitch + 110, yMid = y0 + 3 * pitch;
+  const xL = x0 - 110, xR = x0 + (weeks - 1) * pitchX + 110, yMid = y0 + 3 * pitchY;
   const N = 220;
   const path = Array.from({ length: N }, (_, k) => {
     const u = k / (N - 1), x = xL + u * (xR - xL);
-    return { t: u * TRAVEL, x, y: yMid + 16 * Math.sin((2 * Math.PI * (x - xL)) / 300) };
+    return { t: u * TRAVEL, x, y: yMid + 12 * Math.sin((2 * Math.PI * (x - xL)) / 300) };
   });
   const holeAt = (t) => {
     if (t >= TRAVEL) return path[N - 1];
@@ -110,7 +111,7 @@ export function deckSvg(days, L, lang) {
     if (m !== lastMonth) {
       if (lastMonth || d.date.slice(8) <= '07') {
         const label = lang === 'zh' ? `${+m}月` : new Date(d.date + 'T00:00:00Z').toLocaleString('en', { month: 'short', timeZone: 'UTC' });
-        months += `<text x="${f(x0 + d.week * pitch - pitch / 2)}" y="${y0 - 22}" class="mono" font-size="11" fill="${C.textFaint}">${label}</text>`;
+        months += `<text x="${f(x0 + d.week * pitchX - pitchX / 2)}" y="${y0 - 20}" class="mono" font-size="10.5" fill="${C.textFaint}">${label}</text>`;
       }
       lastMonth = m;
     }
@@ -124,13 +125,13 @@ export function deckSvg(days, L, lang) {
     fates.set(d.date, fa);
     const anim = fa ? ` style="${fa.style}"` : '';
     if (!d.count) {
-      dust += `<circle cx="${f(x)}" cy="${f(y)}" r="1"${anim}/>`;
+      dust += `<circle cx="${f(x)}" cy="${f(y)}" r=".95"${anim}/>`;
       continue;
     }
     const q = d.count / max;
     const lvl = q > 0.75 ? 4 : q > 0.5 ? 3 : q > 0.25 ? 2 : 1;
     const tw = lvl >= 3 ? ` class="tw" style="animation-duration:${f(2.6 + rand() * 3)}s;animation-delay:${f(-rand() * 4)}s"` : '';
-    starsSvg += `<g${anim}><g${tw}>${lvl === 4 ? `<path d="${sparkle(x, y, 12, 0.14)}" fill="#fff" opacity=".9"/>` : ''}<circle cx="${f(x)}" cy="${f(y)}" r="${RADII[lvl - 1]}" fill="${COLORS[lvl - 1]}"${lvl >= 3 ? ' filter="url(#glow)"' : ''}><title>${d.date}: ${d.count}</title></circle></g></g>`;
+    starsSvg += `<g${anim}><g${tw}>${lvl === 4 ? `<path d="${sparkle(x, y, 10.5, 0.14)}" fill="#fff" opacity=".9"/>` : ''}<circle cx="${f(x)}" cy="${f(y)}" r="${RADII[lvl - 1]}" fill="${COLORS[lvl - 1]}"${lvl >= 3 ? ' filter="url(#glow)"' : ''}><title>${d.date}: ${d.count}</title></circle></g></g>`;
     if (fa) {
       // Tidal-disruption flare where the star meets the hole.
       const name = keyframe(
@@ -138,8 +139,8 @@ export function deckSvg(days, L, lang) {
         `${pct(fa.te + 0.014 + 0.004 * lvl)}{opacity:0;transform:scale(${1.3 + 0.2 * lvl})}100%{opacity:0;transform:scale(.2)}`,
       );
       flashes += `<g style="transform-origin:${f(fa.end.x)}px ${f(fa.end.y)}px;animation:${name} ${LOOP}s linear infinite;opacity:0">
-        <circle cx="${f(fa.end.x)}" cy="${f(fa.end.y)}" r="${5 + 1.5 * lvl}" fill="url(#flash)"/>
-        <path d="${sparkle(fa.end.x, fa.end.y, 6 + 2 * lvl, 0.1)}" fill="#fff" opacity=".85"/></g>`;
+        <circle cx="${f(fa.end.x)}" cy="${f(fa.end.y)}" r="${4.5 + 1.3 * lvl}" fill="url(#flash)"/>
+        <path d="${sparkle(fa.end.x, fa.end.y, 5.5 + 1.8 * lvl, 0.1)}" fill="#fff" opacity=".85"/></g>`;
     }
   }
 
@@ -161,14 +162,14 @@ export function deckSvg(days, L, lang) {
 
   // Afterimages: the same path, a little later and a little fainter.
   const ghosts = [0.14, 0.28, 0.42, 0.56]
-    .map((dl, i) => `<g style="animation:bh ${LOOP}s linear infinite;animation-delay:${dl}s;animation-fill-mode:backwards" opacity="${[0.42, 0.28, 0.17, 0.09][i]}"><circle r="${16 + i * 2}" fill="url(#bhGhost)"/></g>`)
+    .map((dl, i) => `<g style="animation:bh ${LOOP}s linear infinite;animation-delay:${dl}s;animation-fill-mode:backwards" opacity="${[0.42, 0.28, 0.17, 0.09][i]}"><circle r="${14 + i * 1.8}" fill="url(#bhGhost)"/></g>`)
     .join('');
 
-  const lx = W - 300;
-  const legend = COLORS.map((c, i) => `<circle cx="${lx + 62 + i * 22}" cy="${H - 30}" r="${RADII[i]}" fill="${c}"/>`).join('');
+  const lx = W - 246;
+  const legend = COLORS.map((c, i) => `<circle cx="${lx + 54 + i * 20}" cy="${H - 21}" r="${RADII[i]}" fill="${c}"/>`).join('');
 
   return `${svgOpen(W, H, L.alt)}
-  <defs>${p.defs}${glowFilter('glow', 2.4)}${blackHoleDefs()}
+  <defs>${p.defs}${glowFilter('glow', 2.2)}${blackHoleDefs()}
     <style>${FONT_CSS}
       @keyframes bh{${holeKeys}100%{transform:translate(${f(xR)}px,${f(yMid)}px)}}
       @keyframes diskSpin{to{stroke-dashoffset:-24}}
@@ -178,18 +179,16 @@ export function deckSvg(days, L, lang) {
   </defs>
   <g clip-path="url(#dClip)">
     ${p.bg}
-    ${starfield(rand, { w: W, h: H, n: 60, maxR: 0.9, twinkle: 0.2 })}
-    <text x="40" y="44" class="mono" font-size="12.5" letter-spacing="3" fill="${C.label}">${esc(L.title)}</text>
+    ${starfield(rand, { w: W, h: H, n: 48, maxR: 0.85, twinkle: 0.2 })}
     ${months}
     <g fill="${C.sky}" fill-opacity=".26">${dust}</g>
     <g stroke="${C.sky}" stroke-opacity=".28" stroke-width=".9">${chain}</g>
     ${starsSvg}
     ${ghosts}
-    <g style="animation:bh ${LOOP}s linear infinite">${blackHole()}</g>
+    <g style="animation:bh ${LOOP}s linear infinite"><g transform="scale(.85)">${blackHole()}</g></g>
     ${flashes}
-    <text x="40" y="${H - 26}" class="mono" font-size="11.5" fill="${C.textFaint}">${esc(L.note)}</text>
-    <text x="${lx}" y="${H - 26}" class="mono" font-size="11.5" fill="${C.textFaint}">${esc(L.quiet)}</text>${legend}
-    <text x="${lx + 62 + 3 * 22 + 14}" y="${H - 26}" class="mono" font-size="11.5" fill="${C.textFaint}">${esc(L.bright)}</text>
+    <text x="${lx}" y="${H - 17}" class="mono" font-size="10.5" fill="${C.textFaint}">${esc(L.quiet)}</text>${legend}
+    <text x="${lx + 54 + 3 * 20 + 13}" y="${H - 17}" class="mono" font-size="10.5" fill="${C.textFaint}">${esc(L.bright)}</text>
   </g>
   ${p.border}
 </svg>`;
