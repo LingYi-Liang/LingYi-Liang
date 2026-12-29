@@ -32,6 +32,13 @@ export const MARKS = [
     searchMerged: true,
   },
   {
+    repo: 'vllm-project/vllm',
+    display: 'vllm-project/vllm#62292',
+    label: 'vLLM',
+    note: 'benchmark statistics plotting',
+    url: 'https://github.com/vllm-project/vllm/pull/62292',
+  },
+  {
     repo: 'google/adk-python',
     display: 'google/adk-python',
     label: 'ADK (Google)',

@@ -6,6 +6,7 @@ Just doing things I like. Geometry, perhaps? A triangle? A circle?
 <p>
 <img src="assets/live/icons/google-deepmind.svg" width="14" height="14" alt="Optax (Google DeepMind)">&nbsp;&nbsp;<a href="https://github.com/google-deepmind/optax/pull/1897">google-deepmind/optax#1897</a> — PolyLoss gradient stability<br>
 <img src="assets/live/icons/vllm-project.svg" width="14" height="14" alt="AIBrix (vLLM project)">&nbsp;&nbsp;<a href="https://github.com/search?q=author%3ALingYi-Liang%20type%3Apr%20is%3Amerged%20repo%3Avllm-project%2Faibrix&type=pullrequests">vllm-project/aibrix</a> — KV cache &amp; serving gateway<br>
+<img src="assets/live/icons/vllm-project.svg" width="14" height="14" alt="vLLM">&nbsp;&nbsp;<a href="https://github.com/vllm-project/vllm/pull/62292">vllm-project/vllm#62292</a> — benchmark statistics plotting<br>
 <img src="assets/live/icons/google.svg" width="14" height="14" alt="ADK (Google)">&nbsp;&nbsp;<a href="https://github.com/google/adk-python/commits/main?author=LingYi-Liang">google/adk-python</a> — session compaction<br>
 <img src="assets/live/icons/apache.svg" width="14" height="14" alt="TVM-FFI (Apache)">&nbsp;&nbsp;<a href="https://github.com/apache/tvm-ffi/pull/867">apache/tvm-ffi#867</a> — FFI dataclass unpacking<br>
 <img src="assets/live/icons/kvcache-ai.svg" width="14" height="14" alt="Mooncake (KVCache.AI)">&nbsp;&nbsp;<a href="https://github.com/kvcache-ai/Mooncake/pull/4486">kvcache-ai/Mooncake#4486</a> — KV store task quota<br>
